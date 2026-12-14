@@ -117,7 +117,7 @@ corrupt the process environment block if passed through to
 setenv(3)/unsetenv(3). POSIX's environ(7) name grammar is a fixed spec, so
 this check is duplicated from cl-host-kit's
 HOST-KIT::%ENVIRONMENT-VARIABLE-NAME-P rather than taken as a dependency, per
-DEPENDENCY_POLICY.md's rule to prefer a small duplication over a new org
+DEPENDENCY_POLICY.org's rule to prefer a small duplication over a new org
 dependency when the spec being duplicated will not change."
   (and (stringp name)
        (plusp (length name))

@@ -42,7 +42,7 @@ jobs:
 
       # Runs the SBCL test suite (checks.default), orphan-test detection
       # (checks.orphan-tests), the treefmt formatting gate (checks.formatting),
-      # and the mkdocs --strict build (checks.docs).
+      # and the orgsite docs build (checks.docs).
       # Add `--all-systems` only when the flake declares more than one system.
       - name: Check flake
         run: nix flake check --print-build-logs

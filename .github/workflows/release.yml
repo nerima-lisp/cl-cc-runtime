@@ -50,7 +50,7 @@ jobs:
       - name: Verify the tagged tree
         run: nix flake check --print-build-logs
 
-      # Review the release body before publishing; keep CHANGELOG.md as history.
+      # Review the release body before publishing; the GitHub release description is the changelog.
       - name: Create draft release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:

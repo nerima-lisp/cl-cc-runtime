@@ -1,0 +1,85 @@
+#+TITLE: Development
+Everything below assumes a checkout and a working Nix with flakes enabled. The flake pins SBCL and every runtime dependency, so there is nothing else to install.
+
+* The gate
+#+begin_src sh
+nix flake check --print-build-logs
+#+end_src
+
+This is exactly what CI runs. It builds three checks in parallel:
+
+| Check               | What it does                                                                                         |
+|---------------------+------------------------------------------------------------------------------------------------------|
+| =checks.default=    | Compiles =cl-cc-runtime= and runs the cl-weave suite via =run-tests.lisp=                            |
+| =checks.formatting= | Fails when any Nix file is not nixfmt-formatted                                                      |
+| =checks.docs=       | Builds this site with =orgsite build=, so a broken link or a page missing from the nav fails        |
+
+Granularity lives in these attributes rather than in extra GitHub Actions jobs. =nix flake check= already evaluates each one as its own derivation, in parallel, with build caching; splitting them into jobs would duplicate that scheduling and lose the cache between them. If you want a new gate, add a =checks.*= attribute, not a job.
+
+* Running the tests alone
+#+begin_src sh
+nix run .#test
+#+end_src
+
+Or from a development shell, where =CL_SOURCE_REGISTRY= is already set to the pinned test and runtime dependencies:
+
+#+begin_src sh
+nix develop
+sbcl --script run-tests.lisp
+#+end_src
+
+=run-tests.lisp= is at the repository root. It registers the checkout and inherits =CL_SOURCE_REGISTRY= for the pinned test and runtime dependencies, then calls =(asdf:test-system "cl-cc-runtime")=.
+
+The suite starts real threads, so it takes noticeably longer than a pure library's and the check carries a 600-second timeout.
+
+* Compile check only
+The quickest check that changed source still compiles and loads:
+
+#+begin_src sh
+nix develop
+sbcl --script scripts/run-compile-check.lisp
+#+end_src
+
+* Coverage
+#+begin_src sh
+nix develop
+sbcl --script scripts/run-coverage.lisp
+#+end_src
+
+This writes an HTML report to =coverage/cover-index.html=. Only =src/= is instrumented; instrumenting the test system would count the tests themselves as covered code.
+
+Coverage is not part of =nix flake check=. sb-cover has to recompile every source file with instrumentation, and the report is something to read rather than a pass/fail gate. =coverage/= is in =.gitignore=.
+
+* Formatting
+#+begin_src sh
+nix fmt
+#+end_src
+
+treefmt runs nixfmt over the Nix sources, and nothing else. YAML formatters mangle the GitHub Actions =on:= key, and reformatting Org would churn the whole docs tree; neither is cheap enough to be worth enforcing.
+
+Lisp sources are formatted by hand. The conventions are in the org's [[https://github.com/nerima-lisp/.github/blob/main/CODING_STANDARD.org][coding standard]]: 100-column lines, roughly 300 lines per file with 500 as the ceiling, =#:= designators in =defpackage=, and =:use= limited to =#:cl=.
+
+* Building the docs
+#+begin_src sh
+nix build .#docs
+#+end_src
+
+To rebuild them while editing, from the repository root:
+
+#+begin_src sh
+orgsite build docs site
+#+end_src
+
+Every page under =docs/src/= must appear in the nav in =docs/orgsite.org=. =orgsite build= enforces that, and it is why the nav cannot quietly fall behind the tree.
+
+* Releasing
+The =:version= in =cl-cc-runtime.asd= is the single source of truth. To cut a release: update =:version= and push the tag =vX.Y.Z=.
+
+=release.yml= refuses to publish when the tag and the =.asd= version disagree, runs =nix flake check= against the tagged tree, and then opens an empty /draft/ release. The [[https://github.com/nerima-lisp/cl-cc-runtime/releases][GitHub Release description]] is the canonical changelog for published releases; the maintainer writes the notes into the draft and publishes it:
+
+#+begin_src sh
+gh release edit vX.Y.Z --notes-file notes.md --draft=false
+#+end_src
+
+* Keeping dependencies current
+=flake-update.yml= opens a pull request every Monday bumping every flake input. Runtime kits stay pinned to release tags, so that bot only moves nixpkgs and treefmt-nix; moving to a new kit release is a deliberate edit to =flake.nix=.

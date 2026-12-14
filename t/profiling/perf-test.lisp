@@ -56,7 +56,7 @@
 
 ;;; ── with-perf-counters on unsupported platform ────────────────────
 ;;; PERF-COUNTERS-UNSUPPORTED derives from RT-RUNTIME-CONDITION, not CL:ERROR
-;;; (see conditions.md), so cl-weave's SIGNALS/:TO-THROW -- which only catches
+;;; (see conditions.org), so cl-weave's SIGNALS/:TO-THROW -- which only catches
 ;;; ERROR subtypes -- cannot see it; a HANDLER-CASE naming the exact condition
 ;;; type is the only correct way to check for it.
 (it-sequential

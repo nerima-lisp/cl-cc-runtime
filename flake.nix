@@ -12,7 +12,14 @@
     # repositories the way the ~320-line hand-rolled version of this file
     # used to.
     cl-nix-forge = {
-      url = "github:nerima-lisp/cl-nix-forge/v0.7.4";
+      url = "github:nerima-lisp/cl-nix-forge/v0.8.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.orgsite.follows = "orgsite";
+    };
+
+    # Renders docs/ into the site that `packages.docs` builds.
+    orgsite = {
+      url = "github:nerima-lisp/orgsite/v0.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -28,6 +35,10 @@
     # `ancestry` shapes can disagree and the dependency walk in
     # `lib/core/dedup.nix` fails with "attribute 'ancestry' missing" trying to
     # merge a subtree built by the other one.
+    # cl-weave, cl-log-kit and cl-observability-kit are the exception: their
+    # tags still pass the pre-orgsite `docs` arguments to
+    # `mkPackageFlake`, which this repository's cl-nix-forge v0.8.0 rejects, so
+    # each keeps its own pin.
     #
     # cl-boundary-kit is NOT listed here even though cl-process-kit's own
     # `.asd` depends on it: cl-process-kit's own package output already
@@ -40,12 +51,10 @@
     cl-weave = {
       url = "github:nerima-lisp/cl-weave/v1.4.0";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.cl-nix-forge.follows = "cl-nix-forge";
     };
     cl-log-kit = {
       url = "github:nerima-lisp/cl-log-kit/v2.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.cl-nix-forge.follows = "cl-nix-forge";
       # Both ASDF dependencies must resolve the same system name. Observability
       # requires 0.6.1; log-kit accepts that version for its 0.5.0 minimum.
       inputs.cl-concurrent-kit.follows = "cl-observability-kit/cl-concurrent-kit";
@@ -76,7 +85,6 @@
     cl-observability-kit = {
       url = "github:nerima-lisp/cl-observability-kit/v1.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.cl-nix-forge.follows = "cl-nix-forge";
       inputs.cl-weave.follows = "cl-weave";
       inputs.cl-log-kit.follows = "cl-log-kit";
       inputs.treefmt-nix.follows = "treefmt-nix";
@@ -110,6 +118,7 @@
       self,
       nixpkgs,
       cl-nix-forge,
+      orgsite,
       cl-weave,
       cl-log-kit,
       cl-json-kit,
@@ -252,16 +261,15 @@
       # would make CI flaky under load.
       timeoutSeconds = 600;
 
-      # The site is built from the repository root rather than from docs/, so
-      # the config path is the same `docs/mkdocs.yml` a contributor types by
-      # hand.
+      # `orgsite build` fails on a broken link, a page missing from the nav in
+      # docs/orgsite.org, or unsupported Org syntax.
       docs = {
-        root = ./.;
+        root = ./docs;
         fileset = nixpkgs.lib.fileset.unions [
-          ./docs/mkdocs.yml
+          ./docs/orgsite.org
           ./docs/src
         ];
-        mkdocsYmlName = "docs/mkdocs.yml";
+        inherit orgsite;
       };
 
       # ONE treefmt evaluation drives both `nix fmt` and the
@@ -270,7 +278,7 @@
       # closed over so this repository picks its own treefmt-nix version.
       # Scope stays the preset's default of Nix only: nixfmt is a low-diff,
       # zero-footgun formatter, whereas a YAML formatter mangles the GitHub
-      # Actions `on:` key and reformatting Markdown would churn the whole
+      # Actions `on:` key and reformatting Org would churn the whole
       # docs tree.
       treefmt.evalModule = treefmt-nix.lib.evalModule;
 
@@ -278,8 +286,8 @@
         checks.feature-lint = ctx.cl.mkFeatureLintCheck {
           src = ./.;
           featureDefinitions = "nix/feature-dependencies.sexp";
-          glossary = "docs/src/reference/glossary.md";
-          glossaryHeadingPrefix = "## ";
+          glossary = "docs/src/reference/glossary.org";
+          glossaryHeadingPrefix = "* ";
           exportSurface = "t/export-surface.txt";
           mode = "strict";
           legacyInternalRefs = "t/legacy-internal-refs.sexp";
