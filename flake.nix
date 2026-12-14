@@ -58,6 +58,10 @@
       # Both ASDF dependencies must resolve the same system name. Observability
       # requires 0.6.1; log-kit accepts that version for its 0.5.0 minimum.
       inputs.cl-concurrent-kit.follows = "cl-observability-kit/cl-concurrent-kit";
+      # Same reason: cl-log-kit's own pin is cl-date-kit v0.3.0, but
+      # cl-resilience-kit requires 1.0.0, and ASDF takes whichever copy the
+      # registry lists first.
+      inputs.cl-date-kit.follows = "cl-observability-kit/cl-date-kit";
     };
     cl-json-kit = {
       url = "github:nerima-lisp/cl-json-kit/v1.2.0";
