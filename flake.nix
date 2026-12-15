@@ -55,8 +55,7 @@
     cl-log-kit = {
       url = "github:nerima-lisp/cl-log-kit/v2.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
-      # Both ASDF dependencies must resolve the same system name. Observability
-      # requires 0.6.1; log-kit accepts that version for its 0.5.0 minimum.
+      # Both ASDF dependencies must resolve the same system name.
       inputs.cl-concurrent-kit.follows = "cl-observability-kit/cl-concurrent-kit";
       # Same reason: cl-log-kit's own pin is cl-date-kit v0.3.0, but
       # cl-resilience-kit requires 1.0.0, and ASDF takes whichever copy the
@@ -72,6 +71,7 @@
     };
     cl-process-kit = {
       url = "github:nerima-lisp/cl-process-kit/v3.4.4";
+      inputs.cl-concurrent-kit.follows = "cl-resilience-kit/cl-concurrent-kit";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.cl-nix-forge.follows = "cl-nix-forge";
     };
@@ -88,6 +88,7 @@
 
     cl-observability-kit = {
       url = "github:nerima-lisp/cl-observability-kit/v1.1.0";
+      inputs.cl-concurrent-kit.follows = "cl-resilience-kit/cl-concurrent-kit";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.cl-weave.follows = "cl-weave";
       inputs.cl-log-kit.follows = "cl-log-kit";
@@ -104,7 +105,7 @@
       inputs.cl-weave.follows = "cl-weave";
     };
     cl-resilience-kit = {
-      url = "github:nerima-lisp/cl-resilience-kit/v1.0.0";
+      url = "github:nerima-lisp/cl-resilience-kit/v2.0.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.cl-nix-forge.follows = "cl-nix-forge";
       inputs.cl-weave.follows = "cl-weave";

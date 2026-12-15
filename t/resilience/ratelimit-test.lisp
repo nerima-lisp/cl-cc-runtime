@@ -99,9 +99,10 @@
              (resilience-kit:make-rate-limiter
               :refill-rate 1.0
               :capacity 1.0
-              :clock clock
+              :clock (lambda () (cl-boundary-kit:clock-monotonic clock))
               :monotonic-units-per-second 1.0
-              :sleeper sleeper))
+              :sleeper (lambda (seconds)
+                         (cl-boundary-kit:sleeper-sleep sleeper seconds))))
            (bucket (cl-cc/runtime/resilience::make-rt-token-bucket
                     :limiter limiter)))
       (rt-token-bucket-try-acquire bucket)
