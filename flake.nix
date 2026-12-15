@@ -71,7 +71,7 @@
       # cl-nix-forge input of its own to redirect.
     };
     cl-process-kit = {
-      url = "github:nerima-lisp/cl-process-kit/v3.4.0";
+      url = "github:nerima-lisp/cl-process-kit/v3.4.4";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.cl-nix-forge.follows = "cl-nix-forge";
     };
@@ -94,7 +94,7 @@
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
     cl-deflate-kit = {
-      url = "github:nerima-lisp/cl-deflate-kit/v0.3.0";
+      url = "github:nerima-lisp/cl-deflate-kit/v0.5.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.cl-weave.follows = "cl-weave";
     };

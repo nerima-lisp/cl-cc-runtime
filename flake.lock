@@ -780,16 +780,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1792405147,
-        "narHash": "sha256-fOGDRF1rTuX9XtDofLcIiRuX/RLFh/9fFhRZbSePV4c=",
+        "lastModified": 1795903286,
+        "narHash": "sha256-Z/G3FLTREoAmm5Kholsq1vGMp+cfcFb1A7kef3K5gNA=",
         "owner": "nerima-lisp",
         "repo": "cl-deflate-kit",
-        "rev": "711eb7540ac43869ae08060b6153e5dc768a8382",
+        "rev": "fb3c2db109b7f9ed945fa5614c2a63b5587fcb0e",
         "type": "github"
       },
       "original": {
         "owner": "nerima-lisp",
-        "ref": "v0.3.0",
+        "ref": "v0.5.0",
         "repo": "cl-deflate-kit",
         "type": "github"
       }
@@ -2462,16 +2462,16 @@
         "treefmt-nix": "treefmt-nix_33"
       },
       "locked": {
-        "lastModified": 1790572250,
-        "narHash": "sha256-vU3PHcoEA72BBK37uvjsdkuApxNR4FZ9KV27VyMWM5c=",
+        "lastModified": 1793168832,
+        "narHash": "sha256-XD0zScHqhmFnYUz0DOemY3/6CfKNcPxsKgt5R9McmB8=",
         "owner": "nerima-lisp",
         "repo": "cl-process-kit",
-        "rev": "1276a8b8db6120ac15a0911c255a586b3a030ca1",
+        "rev": "f763ab2ef16f86785d5692dff974eca6d8b9e70a",
         "type": "github"
       },
       "original": {
         "owner": "nerima-lisp",
-        "ref": "v3.4.0",
+        "ref": "v3.4.4",
         "repo": "cl-process-kit",
         "type": "github"
       }
